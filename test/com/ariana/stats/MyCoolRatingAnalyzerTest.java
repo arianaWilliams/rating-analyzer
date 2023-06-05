@@ -1,95 +1,97 @@
 package com.ariana.stats;
 
-import junit.framework.TestCase;
+import org.junit.Assert;
 import org.junit.Test;
 import org.stats.AnalyzerConfigurationException;
 import org.stats.RatingAnalyzer;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
-public class MyCoolRatingAnalyzerTest extends TestCase {
+public class MyCoolRatingAnalyzerTest {
     private MyCoolRatingAnalyzer analyzer;
 
     @Test
     public void testMode_shouldReturnMode_whenGivenAnArrayWithMoreThanOneNumberOnlyOnce() {
-        analyzer = createAnalyzer(Arrays.asList(3, 5, 4));
-
+        int[] ratings = {3, 5, 4};
+        analyzer = new MyCoolRatingAnalyzer(ratings);
         int[] ratingsMode = analyzer.mode();
-        int[] tester = {3, 4, 5};
-        assertTrue(Arrays.equals(tester, ratingsMode));
+        int[] expectedMode = {3, 4, 5};
+        Assert.assertArrayEquals(expectedMode, ratingsMode);
     }
 
     @Test
     public void testMode_shouldReturnMode_whenGivenAnArrayWithOneNum() {
-        analyzer = createAnalyzer(Arrays.asList(4));
-
+        int[] ratings = {4};
+        analyzer = new MyCoolRatingAnalyzer(ratings);
         int[] ratingsMode = analyzer.mode();
-        int[] tester = {4};
-        assertTrue(Arrays.equals(tester, ratingsMode));
+        int[] expectedMode = {4};
+        Assert.assertArrayEquals(expectedMode, ratingsMode);
     }
 
     @Test
-    public void testMode_shouldReturnMode_whenGivenAnArrayWithMoreThanOneRepeatingNum() {
-        analyzer = createAnalyzer(Arrays.asList(3, 5, 2, 3, 4, 1, 3, 4, 3));
-
+    public void testMode_shouldReturnMode_whenGivenAnArrayWithOnlyOneMode() {
+        int[] ratings = {2, 4, 7, 8, 5, 7, 7, 9};
+        analyzer = new MyCoolRatingAnalyzer(ratings);
         int[] ratingsMode = analyzer.mode();
-        int[] tester = {3, 4};
-        assertTrue(Arrays.equals(tester, ratingsMode));
+        int[] expectedMode = {7};
+        Assert.assertArrayEquals(expectedMode, ratingsMode);
+    }
+
+
+    @Test
+    public void testMode_shouldReturnMode_whenGivenAnArrayWithMoreThanOneRepeatingNum() {
+        int[] ratings = {2, 4, 5, 5, 7, 7, 8, 5, 9};
+        analyzer = new MyCoolRatingAnalyzer(ratings);
+        int[] ratingsMode = analyzer.mode();
+        int[] expectedMode = {5, 7};
+        Assert.assertArrayEquals(expectedMode, ratingsMode);
     }
 
     @Test
     public void testMedian_shouldReturnMedian_whenGivenAnEvenArray() {
-        analyzer = createAnalyzer(Arrays.asList(3, 5, 2, 3, 4, 1, 6, 4));
-
+        int[] ratings = {2, 4, 5, 5, 7, 7, 8, 9};
+        analyzer = new MyCoolRatingAnalyzer(ratings);
         double ratingsMedian = analyzer.median();
-        assertEquals(3.5, ratingsMedian, .001);
+        Assert.assertEquals(6.0, ratingsMedian, .001);
     }
 
     @Test
     public void testMedian_shouldReturnMedian_whenGivenAnOddArray() {
-        analyzer = createAnalyzer(Arrays.asList(3, 5, 2, 3, 4, 1, 3, 4, 3));
-
+        int[] ratings = {3, 4};
+        analyzer = new MyCoolRatingAnalyzer(ratings);
         double ratingsMedian = analyzer.median();
-        assertEquals(3.0, ratingsMedian, .001);
+        Assert.assertEquals(3.5, ratingsMedian, .001);
     }
 
     @Test
     public void testMean_shouldReturnMean_whenGivenAnArray() {
-        analyzer = createAnalyzer(Arrays.asList(3, 5, 2, 3, 4, 1, 3, 4, 3));
-
+        int[] ratings = {2, 4, 5, 5, 7, 7, 8, 9};
+        analyzer = new MyCoolRatingAnalyzer(ratings);
         double ratingsMean = analyzer.mean();
-        assertEquals(3.1, ratingsMean, 001);
+        Assert.assertEquals(5.875, ratingsMean, .001);
     }
 
     @Test
     public void testRatingAnalyzerImpl_shouldCreateAnInstanceOfRatingAnalyzer_whenSizeNotEmpty()
             throws AnalyzerConfigurationException {
         try {
-            analyzer = createAnalyzer(Arrays.asList(3, 5, 2, 3, 4, 1, 3, 4, 3));
-
-            assertTrue(analyzer instanceof RatingAnalyzer);
+            int[] ratings = new int[6];
+            analyzer = new MyCoolRatingAnalyzer(ratings);
+            Assert.assertTrue(analyzer instanceof RatingAnalyzer);
         } catch (AnalyzerConfigurationException e) {
             e.printStackTrace();
         }
     }
 
     @Test
-    public void testRatingAnalyzerImpl_shouldThrowIllegalArgumentAcceptation_whenSizeIsEmptyOrNull()
-            throws AnalyzerConfigurationException {
+    public void testRatingAnalyzerImpl_shouldThrowIllegalArgumentException_whenSizeIsEmptyOrNull()
+            throws IllegalArgumentException {
         try {
-            analyzer = createAnalyzer(Arrays.asList());
-
-            fail("Should have thrown AnalyzerConfigurationException");
-        } catch (AnalyzerConfigurationException e) {
-            assertEquals("Invalid size: 0. The ratings array cannot be null or empty.", e.getMessage());
+            int[] ratings = new int[0];
+            analyzer = new MyCoolRatingAnalyzer(ratings);
+            Assert.fail("Should have thrown IllegalArgumentException");
+        } catch (IllegalArgumentException e) {
+            Assert.assertEquals("Invalid size: 0. The ratings array cannot be null or empty.", e.getMessage());
         }
     }
 
-    private MyCoolRatingAnalyzer createAnalyzer(Collection<Integer> ratings) {
-       List<Integer> ratingsList = new ArrayList<>(ratings);
-        return new MyCoolRatingAnalyzer(ratingsList);
-    }
+
 }

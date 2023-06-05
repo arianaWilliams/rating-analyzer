@@ -1,38 +1,46 @@
 package com.ariana.stats;
 
-import org.stats.AnalyzerConfigurationException;
 import org.stats.RatingAnalyzer;
 
 import java.util.*;
 
 public class MyCoolRatingAnalyzer implements RatingAnalyzer {
 
-    private final Collection<Integer> ratings;
+    private final int[] ratings;
+    private final List<Integer> ratingsList = new ArrayList<>();
 
-    public MyCoolRatingAnalyzer(Collection<Integer> ratings) throws AnalyzerConfigurationException {
-        if (ratings == null || ratings.isEmpty()) {
-            throw new AnalyzerConfigurationException("Invalid size: " + ratings.size() +
+    public MyCoolRatingAnalyzer(int[] ratings) throws IllegalArgumentException {
+        if (ratings == null || ratings.length == 0) {
+            throw new IllegalArgumentException("Invalid size: " + ratings.length +
                     ". The ratings array cannot be null or empty.");
         }
         this.ratings = ratings;
     }
 
+    public void convertRatings() {
+        for (int currRating : ratings) {
+            ratingsList.add(currRating);
+        }
+    }
+
     @Override
+
     public double mean() {
-        double ratingsMean = 0;
-        for (Integer currRating : ratings) {
+        convertRatings();
+        double ratingsMean = 0.0;
+        for (Integer currRating : ratingsList) {
             ratingsMean += currRating; // add the ratings together
         }
-        ratingsMean = ratingsMean / ratings.size(); // divide the total of the ratings and divide by size
+        ratingsMean = ratingsMean / ratingsList.size(); // divide the total of the ratings and divide by size
         return ratingsMean;
     }
 
     @Override
     public double median() {
+        convertRatings();
         double ratingsMedian = 0;
-        List<Integer> ratingsList = new ArrayList<>(ratings);
         Collections.sort(ratingsList);
-        if (ratings.size() % 2 != 0) { // check if odd
+        if (ratings.length % 2 != 0) { // check if odd
             int x = (ratingsList.size() / 2);
             ratingsMedian = ratingsList.get(x);
         } else {
@@ -47,7 +55,7 @@ public class MyCoolRatingAnalyzer implements RatingAnalyzer {
 
     @Override
     public int[] mode() {
-        List<Integer> ratingsList = new ArrayList<>(ratings);
+        convertRatings();
         Set<Integer> ratingsSet = new HashSet<>();
         boolean allFreqOne = true;
 
@@ -64,16 +72,18 @@ public class MyCoolRatingAnalyzer implements RatingAnalyzer {
                 break;
             }
         }
+
         // if freq equals 2 or more
         if (!allFreqOne && ratingsList.size() >= 2) {
-            for (int i = 0; i < ratingsList.size(); i++) {
-                if (Collections.frequency(ratingsList, i) > 1) {
-                    ratingsSet.add(i);
+            for (Integer currIndex : ratingsList) {
+                if (Collections.frequency(ratingsList, currIndex) > 1) {
+                    ratingsSet.add(currIndex);
                 }
             }
 
         }
 
+        // convert the list back to an int[] array
         Integer[] array = ratingsSet.toArray(new Integer[0]);
         int[] result = Arrays.stream(array).mapToInt(Integer::intValue).toArray();
         return result;
