@@ -5,6 +5,8 @@ import org.junit.Test;
 import org.stats.AnalyzerConfigurationException;
 import org.stats.RatingAnalyzer;
 
+import static org.junit.Assert.assertTrue;
+
 public class MyCoolRatingAnalyzerTest {
     private MyCoolRatingAnalyzer analyzer;
 
@@ -75,7 +77,7 @@ public class MyCoolRatingAnalyzerTest {
         try {
             int[] ratings = new int[6];
             analyzer = new MyCoolRatingAnalyzer(ratings);
-            Assert.assertTrue(analyzer instanceof RatingAnalyzer);
+            assertTrue(analyzer instanceof RatingAnalyzer);
         } catch (AnalyzerConfigurationException e) {
             e.printStackTrace();
         }
@@ -89,6 +91,7 @@ public class MyCoolRatingAnalyzerTest {
             analyzer = new MyCoolRatingAnalyzer(ratings);
             Assert.fail("Should have thrown IllegalArgumentException");
         } catch (IllegalArgumentException e) {
+            assertTrue(e instanceof IllegalArgumentException);
             Assert.assertEquals("Invalid size: 0. The ratings array cannot be null or empty.", e.getMessage());
         }
     }
