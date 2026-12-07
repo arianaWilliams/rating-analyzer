@@ -2,6 +2,7 @@ package com.ariana.stats;
 
 import org.stats.RatingAnalyzer;
 
+
 import java.util.*;
 
 public class MyCoolRatingAnalyzer implements RatingAnalyzer {
@@ -18,6 +19,9 @@ public class MyCoolRatingAnalyzer implements RatingAnalyzer {
     }
 
     public void convertRatings() {
+        if(!ratingsList.isEmpty()){
+            return; // converted list instead of adding to it
+        }
         for (int currRating : ratings) {
             ratingsList.add(currRating);
         }
@@ -56,37 +60,24 @@ public class MyCoolRatingAnalyzer implements RatingAnalyzer {
     @Override
     public int[] mode() {
         convertRatings();
-        Set<Integer> ratingsSet = new HashSet<>();
-        boolean allFreqOne = true;
-
-        // order the list
-        ratingsList.sort(null);
-
-        // if freq always equals 1
-        for (Integer index : ratingsList) {
-            if (Collections.frequency(ratingsList, index) == 1) {
-                ratingsSet.add(index);
-            } else {
-                ratingsSet.removeAll(ratingsSet);
-                allFreqOne = false;
-                break;
-            }
+        //count how often each rating appears
+        Map<Integer, Integer> counts = new HashMap<>();
+        for (Integer rating : ratingsList) {
+            counts.put(rating,counts.getOrDefault(rating, 0) + 1);
         }
 
-        // if freq equals 2 or more
-        if (!allFreqOne && ratingsList.size() >= 2) {
-            for (Integer currIndex : ratingsList) {
-                if (Collections.frequency(ratingsList, currIndex) > 1) {
-                    ratingsSet.add(currIndex);
-                }
+        // the mode is the rating(s) with the highest count
+        int maxCount = Collections.max(counts.values());
+        List<Integer> modes = new ArrayList<>();
+        for (Map.Entry<Integer, Integer> entry : counts.entrySet()){
+            if (entry.getValue() == maxCount) {
+                modes.add(entry.getKey());
             }
-
         }
+        // if multiple numbers result return in ascending order
+        Collections.sort(modes);
+        return modes.stream().mapToInt(Integer::intValue).toArray();
 
-        // convert the list back to an int[] array
-        Integer[] array = ratingsSet.toArray(new Integer[0]);
-        int[] result = Arrays.stream(array).mapToInt(Integer::intValue).toArray();
-        return result;
     }
 
 }

@@ -43,7 +43,7 @@ public class MyCoolRatingAnalyzerTest {
         int[] ratings = {2, 4, 5, 5, 7, 7, 8, 5, 9};
         analyzer = new MyCoolRatingAnalyzer(ratings);
         int[] ratingsMode = analyzer.mode();
-        int[] expectedMode = {5, 7};
+        int[] expectedMode = {5};
         Assert.assertArrayEquals(expectedMode, ratingsMode);
     }
 
